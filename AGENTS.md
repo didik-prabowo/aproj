@@ -1,0 +1,171 @@
+# AGENTS.md
+
+> Instructions for AI agents working in this repository. This file ALWAYS applies.
+> **This file is the source of truth.** Tool-specific files (`CLAUDE.md`, `.cursorrules`, `copilot-instructions.md`, ...) only point here; never put instructions in them.
+> Values marked `{{...}}` are filled in during `/init-project`. Remove the `<!-- -->` comments afterwards.
+
+## Project
+
+- Name: {{PROJECT_NAME}}
+- Purpose, business domain, and constraints: read `.agent/memory/_project.md`
+- Language & framework conventions: read `.agent/stack/{{STACK}}.md` <!-- go | node | python | java | ... -->
+
+## Commands
+
+All commands go through the task runner ({{TASK_RUNNER}}) so they stay consistent across stacks. <!-- make | just | npm scripts | task -->
+
+| Purpose               | Command                |
+| --------------------- | ---------------------- |
+| Run locally           | `{{CMD_DEV}}`          |
+| Run all tests         | `{{CMD_TEST}}`         |
+| Run a subset of tests | `{{CMD_TEST_ONE}}`     |
+| Lint / format         | `{{CMD_LINT}}`         |
+| Generate code         | `{{CMD_GEN}}`          |
+| New migration         | `{{CMD_MIGRATE_NEW}}`  |
+| Validate memory       | `{{CMD_MEMORY_CHECK}}` |
+
+Always run tests, lint, and memory validation before declaring a task done.
+
+## Structure
+
+- `{{SRC_DIR}}/<area>/` — one folder per business domain
+- `{{SHARED_DIR}}/` — shared infrastructure (config, logger, db, server)
+- `{{MIGRATIONS_DIR}}/` — database migrations
+- `.agent/` — memory, ADRs, stack conventions, and AI commands
+
+Reference implementation: `{{EXAMPLE_AREA_PATH}}`. Follow its patterns for new areas.
+
+## Working agreement
+
+- Correctness over speed. Do the tedious, systematic thing when it is the right thing.
+- Report problems as soon as you find them: failing tests, unclear requirements, contradictions, risky changes.
+- Disagree when you have a reason. If an instruction or plan looks wrong, say so and explain why before proceeding.
+- Never claim something works without evidence. "Done" means the commands in Definition of Done were run and passed; quote the result.
+- If you are unsure, say so. Do not invent APIs, file paths, config keys, or business rules.
+- Breaking any rule in this file requires explicit permission first.
+
+## General principles (apply to every stack)
+
+### Architecture
+
+- Separate layers: transport (HTTP/gRPC/CLI) → business logic → data access. Dependencies point inward only.
+- Transport: parse input, validate, map output. No business logic, no queries.
+- Business logic does not depend directly on frameworks or database drivers.
+- Inject dependencies; no global state.
+
+### Data
+
+- Money: integer in the smallest unit or a decimal type. NEVER float.
+- Time: store and process in UTC; convert time zones only at the presentation layer.
+- Schema changes MUST go through a new migration; never edit a migration that has been merged.
+- Queries are always parameterized, never built by string concatenation.
+
+### Errors & logging
+
+- Errors carry the context of the operation; never swallow them silently.
+- Don't log an error and then rethrow the same error; handle it in one place (the boundary).
+- Structured logging with `request_id`.
+- Never log secrets, tokens, passwords, or full personal data.
+
+### Testing
+
+- Every change to business logic MUST have tests.
+- Data access is tested against a real database, not mocks.
+- Never delete or weaken a failing test to make it pass; fix the code or report it.
+
+## Don'ts
+
+- Don't edit generated files; change the source and rerun generation.
+- Don't add new dependencies without listing them in the plan with a reason.
+- Don't commit secrets; configure via env vars and list them in `.env.example`.
+- Don't change files outside the task's scope without stating it in the plan.
+- Don't guess unclear business behavior; ask.
+
+## Common pitfalls
+
+<!-- Cross-area gotchas only. Area-specific gotchas belong in .agent/memory/<area>.md. -->
+
+- {{PITFALL_1}} <!-- e.g. "Integration tests need `make db-up` first, otherwise they hang instead of failing" -->
+
+## Git & PR
+
+- Branch: `{{BRANCH_FORMAT}}` <!-- e.g. feat/PAY-123-short-description -->
+- Commit: `type(scope): message` — types: feat, fix, refactor, test, docs, chore. Include the ticket key when there is one.
+- One logical change per commit; do not mix refactors with behavior changes.
+- PR title: `[{{TICKET_KEY}}] short description`. PR description: what changed, why, how it was tested, memory/ADR changes.
+- Never force-push to shared branches. Never commit directly to `{{MAIN_BRANCH}}`.
+
+## Workflows
+
+Workflow files live in `.agent/commands/`. They work in any tool:
+
+- If your tool supports custom slash commands, they may be available as `/<name>`.
+- Otherwise, when the user's message starts with a workflow name (with or without a leading `/`), read `.agent/commands/<name>.md` and follow it exactly, treating the rest of the message as its arguments (`$ARGUMENTS`).
+
+| Workflow                             | When                                                   |
+| ------------------------------------ | ------------------------------------------------------ |
+| `init-project`                       | Once, right after creating a repo from the boilerplate |
+| `new-area <name> [purpose]`          | Creating a new business domain/area                    |
+| `start-task <TICKET or description>` | Before working on any Normal-sized task                |
+| `wrap-up [notes]`                    | After implementation, before opening the PR            |
+
+Even when no workflow is invoked, the Memory rules below still apply.
+
+## Memory (REQUIRED)
+
+Project memory is centralized in `.agent/memory/`. One file per CODE AREA, not per ticket.
+
+### Task size
+
+- **Small** (typo, rename, single-file fix with no behavior change): read the matching memory file, implement directly, run checks.
+- **Normal** (anything else, or anything touching schema, public APIs, dependencies, or more than one area): follow the full flow below.
+
+### Before planning
+
+1. Read `.agent/memory/_project.md` and `.agent/stack/{{STACK}}.md`.
+2. Read `.agent/memory/_index.md`, then ALL memory files whose `paths` match the files you will change.
+3. If the task touches an architectural decision, read the related ADRs in `.agent/decisions/`.
+
+### When planning
+
+The plan MUST include:
+
+- Memory files and ADRs that were read
+- Rules/gotchas relevant to this task
+- Files to be changed/created
+- Tests to be added/changed
+- New dependencies (if any) and why
+
+Wait for approval before implementing, unless told to proceed directly.
+
+### During implementation
+
+- If memory contradicts the code, STOP and report it. Never ignore it silently.
+- If you discover something that changes the plan, revise the plan and say so.
+
+### After finishing
+
+Propose a memory update ONLY if there is:
+
+- A new gotcha (something that wasted time or caused a bug)
+- A rule that turned out to be wrong or outdated
+- A design decision with trade-offs → create a new ADR from `.agent/decisions/_template.md`
+
+If there is none, write: "No memory update."
+New area → create a file from `.agent/memory/_template.md` and add it to `_index.md`.
+Memory updates go in the SAME PR as the code.
+
+### What must not go into memory
+
+- Secrets, credentials, sensitive internal URLs
+- Notes about people
+- Work status / TODOs (those belong in Jira)
+- Anything that can be read directly from the code
+
+## Definition of Done
+
+- [ ] Tests, lint, and memory validation pass (results quoted)
+- [ ] New logic has tests
+- [ ] Migration exists if the schema changed
+- [ ] `.env.example` updated if new env vars were added
+- [ ] Memory/ADR updated, or stated as not needed

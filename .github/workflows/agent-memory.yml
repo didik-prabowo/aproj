@@ -1,0 +1,26 @@
+name: agent-memory
+
+on:
+  pull_request:
+  push:
+    branches: ["{{MAIN_BRANCH}}"]
+
+jobs:
+  memory-check:
+    runs-on: ubuntu-latest
+    env:
+      # Folder whose subfolders are business areas (filled by init-project), e.g. internal or src
+      SRC_DIR: "{{SRC_DIR}}"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # needed to diff against the base branch
+
+      - name: Validate agent memory
+        shell: bash
+        run: |
+          ARGS="--src-dir $SRC_DIR"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            ARGS="$ARGS --base origin/${{ github.base_ref }}"
+          fi
+          bash scripts/memory-check.sh $ARGS

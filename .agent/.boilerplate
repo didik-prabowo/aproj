@@ -1,0 +1,3 @@
+# This file marks the repository as the boilerplate template itself.
+# While it exists, scripts/memory-check.sh allows {{PLACEHOLDER}} values so the template's CI stays green.
+# The init-project workflow deletes it; from then on, the project is checked strictly.
