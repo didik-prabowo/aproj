@@ -33,7 +33,10 @@ Always run tests, lint, and memory validation before declaring a task done.
 - `{{MIGRATIONS_DIR}}/` — database migrations
 - `.agent/` — memory, ADRs, stack conventions, and AI commands
 
-Reference implementation: `{{EXAMPLE_AREA_PATH}}`. Follow its patterns for new areas.
+Reference area: {{REFERENCE_AREA}} <!-- an existing area that shows the patterns to follow, e.g. `internal/payment/`; write "none yet" if no area exists -->
+
+- When creating or changing an area, follow the patterns of the reference area. If there is none yet, follow `.agent/stack/{{STACK}}.md`.
+- The first complete, reviewed area becomes the reference area; update this line when that happens.
 
 ## Working agreement
 
@@ -102,12 +105,13 @@ Workflow files live in `.agent/commands/`. They work in any tool:
 - If your tool supports custom slash commands, they may be available as `/<name>`.
 - Otherwise, when the user's message starts with a workflow name (with or without a leading `/`), read `.agent/commands/<name>.md` and follow it exactly, treating the rest of the message as its arguments (`$ARGUMENTS`).
 
-| Workflow                             | When                                                   |
-| ------------------------------------ | ------------------------------------------------------ |
-| `init-project`                       | Once, right after creating a repo from the boilerplate |
-| `new-area <name> [purpose]`          | Creating a new business domain/area                    |
-| `start-task <TICKET or description>` | Before working on any Normal-sized task                |
-| `wrap-up [notes]`                    | After implementation, before opening the PR            |
+| Workflow                             | When                                                                                          |
+| ------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `init-project`                       | Once, right after creating a repo from the boilerplate                                        |
+| `new-area <name> [purpose]`          | Creating a new business domain/area                                                           |
+| `start-task <TICKET or description>` | Before working on any Normal or Large task: asks questions, then plans                        |
+| `resume-task <TICKET>`               | Continuing a task in a new session                                                            |
+| `wrap-up [notes]`                    | After implementation: full check → review → real verification → memory, before opening the PR |
 
 Even when no workflow is invoked, the Memory rules below still apply.
 
@@ -118,7 +122,8 @@ Project memory is centralized in `.agent/memory/`. One file per CODE AREA, not p
 ### Task size
 
 - **Small** (typo, rename, single-file fix with no behavior change): read the matching memory file, implement directly, run checks.
-- **Normal** (anything else, or anything touching schema, public APIs, dependencies, or more than one area): follow the full flow below.
+- **Normal** (anything else that fits one PR, or anything touching schema, public APIs, dependencies, or more than one area): follow the full flow below.
+- **Large** (needs more than one PR): follow the full flow, split the work per PR in the plan, and save the plan.
 
 ### Before planning
 
@@ -127,6 +132,8 @@ Project memory is centralized in `.agent/memory/`. One file per CODE AREA, not p
 3. If the task touches an architectural decision, read the related ADRs in `.agent/decisions/`.
 
 ### When planning
+
+First ask the questions whose answers change what will be built (behavior, scope, edge cases, decisions, conflicts with memory). Only what the ticket, memory, and code cannot answer; offer options with a recommendation.
 
 The plan MUST include:
 
@@ -138,6 +145,12 @@ The plan MUST include:
 
 Wait for approval before implementing, unless told to proceed directly.
 
+### Plans
+
+- Use the sections of `.agent/plans/_template.md` as the plan format.
+- Saving a plan to `.agent/plans/<KEY>.md` is optional (recommended for Large or multi-session tasks). When saved, keep its checkboxes and Revision log current.
+- A plan is NOT memory. Never read other tickets' plans as rules. Anything that should outlive the ticket moves to memory or an ADR during wrap-up.
+
 ### During implementation
 
 - If memory contradicts the code, STOP and report it. Never ignore it silently.
@@ -145,9 +158,11 @@ Wait for approval before implementing, unless told to proceed directly.
 
 ### After finishing
 
+Write memory LAST, after the full check, review, and real verification. The test for every candidate: would this have saved time on a DIFFERENT ticket?
+
 Propose a memory update ONLY if there is:
 
-- A new gotcha (something that wasted time or caused a bug)
+- A new gotcha → `YYYY-MM-DD | insight | why it matters` in the area's memory file
 - A rule that turned out to be wrong or outdated
 - A design decision with trade-offs → create a new ADR from `.agent/decisions/_template.md`
 
@@ -166,6 +181,8 @@ Memory updates go in the SAME PR as the code.
 
 - [ ] Tests, lint, and memory validation pass (results quoted)
 - [ ] New logic has tests
+- [ ] This task's commits reviewed; findings fixed or rejected with a reason
+- [ ] Each new or changed operation called for real once, or stated why not
 - [ ] Migration exists if the schema changed
 - [ ] `.env.example` updated if new env vars were added
 - [ ] Memory/ADR updated, or stated as not needed

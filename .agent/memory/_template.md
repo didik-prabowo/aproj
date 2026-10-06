@@ -23,7 +23,12 @@ Rules for this file:
 
 ## Gotchas
 
-## <!-- Things that wasted time or caused bugs. Say what happens and what to do instead. -->
+<!--
+One line each: YYYY-MM-DD | insight (what happens, what to do instead) | why it matters / what it cost to learn
+Only keep it if it would save time on a DIFFERENT ticket. Update an existing line on the same topic instead of adding a rival one.
+Example:
+2026-09-28 | Gateway rejects amounts below 100000 with a generic INVALID_REQUEST; validate before calling it | cost half a day of debugging (PAY-142)
+-->
 
 ## Related
 
