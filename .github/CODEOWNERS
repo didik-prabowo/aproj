@@ -1,1 +1,14 @@
-{{TECH_LEADS}}
+# Agent instructions and shared memory need review from the people who own them.
+# Owners are filled by the init-project workflow; new-area adds a line per area.
+
+AGENTS.md                       {{TECH_LEADS}}
+CLAUDE.md                       {{TECH_LEADS}}
+.agent/commands/                {{TECH_LEADS}}
+.agent/stack/                   {{TECH_LEADS}}
+.agent/decisions/               {{TECH_LEADS}}
+.agent/memory/_project.md       {{TECH_LEADS}}
+.agent/memory/_index.md         {{TECH_LEADS}}
+scripts/memory-check.sh         {{TECH_LEADS}}
+
+# One line per area memory file, matching its `owner` frontmatter, e.g.:
+# .agent/memory/payment*.md     @team-payment
