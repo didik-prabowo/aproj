@@ -18,7 +18,7 @@ A repository template that makes AI coding agents work **consistently** in your 
 On GitHub: **Use this template → Create a new repository**, or:
 
 ```bash
-gh repo create my-service --template <owner>/<this-repo> --private --clone
+gh repo create my-service --template didik-prabowo/aproj --private --clone
 cd my-service
 ```
 
@@ -167,7 +167,7 @@ Requires only bash, awk, sed, grep, and find (plus git for `--base`).
 Template repositories do not sync automatically. To pick up improvements to the shared parts:
 
 ```bash
-git remote add boilerplate https://github.com/<owner>/<this-repo>.git
+git remote add boilerplate https://github.com/didik-prabowo/aproj.git
 git fetch boilerplate
 git checkout boilerplate/main -- .agent/commands/ .agent/memory/_template.md .agent/decisions/_template.md scripts/memory-check.sh
 ```

@@ -28,9 +28,13 @@ How to use this template
 
 ## Scope [N]
 
-## **In scope**
+**In scope**
 
-## **Out of scope**
+- <item>
+
+**Out of scope**
+
+- <item>
 
 ## Current vs Expected [N]
 

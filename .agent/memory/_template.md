@@ -19,7 +19,9 @@ Rules for this file:
 
 ## Rules
 
-## <!-- Invariants and conventions that MUST hold in this area. -->
+<!-- Invariants and conventions that MUST hold in this area. -->
+
+- <rule>
 
 ## Gotchas
 
@@ -32,4 +34,6 @@ Example:
 
 ## Related
 
-## <!-- Other memory files and ADRs that matter when working here. -->
+<!-- Other memory files and ADRs that matter when working here. -->
+
+- <memory file or ADR>
