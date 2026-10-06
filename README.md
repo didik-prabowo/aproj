@@ -25,7 +25,7 @@ cd my-service
 **2. Expose the workflows to Claude Code** (other tools: see [Using other tools](#using-other-tools))
 
 ```bash
-mkdir -p .claude && ln -s ../.agent/commands .claude/commands
+mkdir -p .claude && ln -sfn ../.agent/commands .claude/commands
 ```
 
 **3. Initialize**
@@ -62,7 +62,7 @@ Do not copy `README.md`. Copy `.github/CODEOWNERS` and `.github/pull_request_tem
 
 ```bash
 cd /path/to/your-repo
-mkdir -p .claude && ln -s ../.agent/commands .claude/commands
+mkdir -p .claude && ln -sfn ../.agent/commands .claude/commands
 ```
 
 If the repository already has a `CLAUDE.md` or `.claude/commands/`, keep them for now; `init-project` moves their rules into `AGENTS.md` after showing you.
