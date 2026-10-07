@@ -128,7 +128,7 @@ Project memory is centralized in `.agent/memory/`. One file per CODE AREA, not p
 ### Before planning
 
 1. Read `.agent/memory/_project.md` and `.agent/stack/{{STACK}}.md`.
-2. Read `.agent/memory/_index.md`, then ALL memory files whose `paths` match the files you will change.
+2. Run `bash scripts/memory-check.sh --which <files you will change>` and read EVERY memory file it lists. (`.agent/memory/_index.md` lists what each area covers, for orientation.)
 3. If the task touches an architectural decision, read the related ADRs in `.agent/decisions/`.
 
 ### When planning
@@ -181,7 +181,7 @@ Propose a memory update ONLY if there is:
 - A design decision with trade-offs → create a new ADR from `.agent/decisions/_template.md`
 
 If there is none, write: "No memory update."
-New area → create a file from `.agent/memory/_template.md` and add it to `_index.md`.
+New area → create a file from `.agent/memory/_template.md`, then regenerate the index: `bash scripts/memory-check.sh --write-index`. Never edit `_index.md` by hand.
 Memory updates go in the SAME PR as the code.
 
 ### What must not go into memory

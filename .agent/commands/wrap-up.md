@@ -54,7 +54,8 @@ Propose ONLY:
 - **Wrong or outdated rule** → fix or delete it in the memory file
 - **Decision with trade-offs** → new ADR from `.agent/decisions/_template.md`, including the rejected options and rejected review findings that someone would otherwise re-propose
 - **New stable convention** for the area → Rules in the memory file
-- **New area** created → memory file from `.agent/memory/_template.md` + rows in `_index.md` and `.github/CODEOWNERS`
+- **New area** created → memory file from `.agent/memory/_template.md` + a line in `.github/CODEOWNERS`, then `bash scripts/memory-check.sh --write-index`
+- **Description of an area changed** (what it covers, owner) → update its frontmatter, then `--write-index`
 - **Convention for the whole repo** → `AGENTS.md`, only if it should govern every future ticket
 
 Reject: anything readable from the code, the feature narrative, work status/TODOs, notes about people, secrets.

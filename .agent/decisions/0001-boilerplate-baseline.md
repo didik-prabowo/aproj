@@ -15,7 +15,7 @@ New projects started from scratch drift in structure and conventions, and AI age
 ## Decision
 
 - `AGENTS.md` is the single source of truth for agent instructions; tool-specific files only point to it.
-- Project memory is centralized in `.agent/memory/`, one file per code area (not per ticket), mapped by `paths` frontmatter and `_index.md`.
+- Project memory is centralized in `.agent/memory/`, one file per code area (not per ticket), mapped to code by the `paths` frontmatter (the single source of truth, queried with `memory-check.sh --which`); `_index.md` is generated from the frontmatter for orientation.
 - Language conventions live in `.agent/stack/<stack>.md`.
 - Architectural decisions are recorded as ADRs in `.agent/decisions/`.
 - Memory changes ship in the same PR as the code they describe.

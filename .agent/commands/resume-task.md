@@ -14,7 +14,7 @@ Pick up work that started in an earlier session. Do NOT write or change code unt
 
 ## 2. Re-read memory
 
-Same as `start-task` step 2: `_project.md`, the stack file, every memory file whose `paths` match the files this task touches, and related ADRs.
+Same as `start-task` step 2: `_project.md`, the stack file, every memory file listed by `bash scripts/memory-check.sh --which <files this task touches>`, and related ADRs.
 Memory may have changed since the plan was written (other PRs merged). If a rule now conflicts with the plan, stop and report it.
 
 ## 3. Reconcile the plan with reality

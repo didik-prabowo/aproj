@@ -22,7 +22,7 @@ Goal: a plan detailed and unambiguous enough that another developer or agent cou
 
 1. `.agent/memory/_project.md`
 2. `.agent/stack/<stack>.md` (named in `AGENTS.md`)
-3. `.agent/memory/_index.md` → identify the code paths this task will touch → read EVERY memory file whose `paths` match
+3. Identify the files this task will touch, run `bash scripts/memory-check.sh --which <files>`, and read EVERY memory file it lists. If a file is not covered by any memory file, say so. (`.agent/memory/_index.md` gives an overview of all areas.)
 4. ADRs in `.agent/decisions/` referenced by those memory files, or related to the task
 5. The code you expect to change, enough to know how it works today, and the components that depend on it
 

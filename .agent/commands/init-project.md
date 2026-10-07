@@ -72,7 +72,7 @@ If the chosen stack has no file in `.agent/stack/`, create one from the structur
 Every folder under the source root needs a memory file, or the memory check fails.
 
 - List the area folders found and propose one memory file per area (slug, `paths`, owner).
-- After I confirm, create each from `.agent/memory/_template.md` and add rows to `_index.md` and `.github/CODEOWNERS`.
+- After I confirm, create each from `.agent/memory/_template.md`, add a line per area to `.github/CODEOWNERS`, then regenerate the index with `bash scripts/memory-check.sh --write-index`.
 - Fill **Rules** only with conventions you can point to in that area's code or that I state. Leave **Gotchas** empty unless I give them. Do not invent rules.
 - If there are many areas, create the files with frontmatter only and tell me which ones most need content.
 

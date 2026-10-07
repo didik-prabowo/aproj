@@ -9,7 +9,7 @@ Create the area and its memory file together, so no area exists without memory.
 
 ## 1. Check first
 
-- Read `.agent/memory/_index.md`. If an area with the same or overlapping responsibility exists, stop and ask whether to extend it instead.
+- Read `.agent/memory/_index.md` (what each existing area covers). If an area with the same or overlapping responsibility exists, stop and ask whether to extend it instead.
 - Read `.agent/stack/<stack>.md` (named in `AGENTS.md`).
 - Read the reference area named in `AGENTS.md` → Structure, and its memory file.
 - Derive a slug: lowercase, hyphenated (e.g. `payment-refund`). Confirm it with me if the name is ambiguous.
@@ -41,7 +41,8 @@ Create `.agent/memory/<slug>.md` from `.agent/memory/_template.md`:
 
 ## 5. Index and owners
 
-- Add a row to `.agent/memory/_index.md`: code path, memory file, owner. The code path must equal the `paths` entry exactly.
+- Regenerate the index: `bash scripts/memory-check.sh --write-index`. Do not edit `_index.md` by hand.
+- Confirm the mapping: `bash scripts/memory-check.sh --which <a file in the new area>` must list the new memory file.
 - Add a line to `.github/CODEOWNERS`: `.agent/memory/<slug>*.md  <owner>`.
 
 ## 6. Reference area

@@ -85,7 +85,7 @@ CLAUDE.md                  one line: @AGENTS.md
 .agent/
   memory/
     _project.md            what the project is, glossary, constraints
-    _index.md              code path → memory file
+    _index.md              generated list: memory file → what it covers → owner
     _template.md           template for an area memory file
     <area>.md              rules and gotchas for one code area
   stack/<stack>.md         language and framework conventions
@@ -133,15 +133,43 @@ What goes into memory: rules, invariants, gotchas, and decisions that cannot be 
 
 ## Memory check
 
+Each area memory file declares the code it covers in its frontmatter, which is the single source of truth:
+
+```yaml
+---
+name: "payment"
+description: "Charge, refund, reconciliation; read before changing payments"
+paths:
+  - "internal/payment/**"
+owner: "@team-payment"
+---
+```
+
+One script does three jobs:
+
 ```bash
+# Which memory files must I read before changing these files?
+bash scripts/memory-check.sh --which internal/payment/service.go internal/payment/refund/r.go
+
+# Regenerate .agent/memory/_index.md from the frontmatter (never edit it by hand)
+bash scripts/memory-check.sh --write-index
+
+# Validate (locally and in CI)
 bash scripts/memory-check.sh --src-dir <src-dir> [--base origin/main]
 ```
 
-Fails when:
+The generated index stays readable however many areas there are:
 
-- an area memory file has invalid frontmatter (values must be double-quoted)
+| Memory | What it covers | Owner |
+| --- | --- | --- |
+| `payment.md` | Charge, refund, reconciliation; read before changing payments | @team-payment |
+| `payment-refund.md` | Partial refunds and refund state machine | @team-payment |
+
+Validation fails when:
+
+- an area memory file has invalid frontmatter (values must be double-quoted; no `|` in `description`)
 - a `paths` entry no longer matches any file (code moved or deleted)
-- `_index.md` is out of sync with the memory files
+- `_index.md` is out of date with the memory files (run `--write-index`); re-padding by a markdown formatter is ignored
 - a folder under `--src-dir` has no memory file
 - `{{PLACEHOLDER}}` values remain
 
