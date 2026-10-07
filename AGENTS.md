@@ -133,7 +133,11 @@ Project memory is centralized in `.agent/memory/`. One file per CODE AREA, not p
 
 ### When planning
 
-First ask the questions whose answers change what will be built (behavior, scope, edge cases, decisions, conflicts with memory). Only what the ticket, memory, and code cannot answer; offer options with a recommendation.
+Planning is analysis only: do not change code, tests, config, or docs, and do not commit, until the plan is approved.
+
+1. **Ask** the questions whose answers change what will be built (behavior, scope, edge cases, conflicts with memory). Only what the ticket, memory, and code cannot answer. Offer options with a recommendation. Ask independent questions together; ask a question that depends on an earlier answer only after that answer. If unsure, ask rather than assume.
+2. **Choose an approach** (Normal and Large): propose 2–3 approaches with trade-offs, recommended one first, and wait for the user's choice. If only one is reasonable, say why the others were rejected.
+3. **Fast path**: if the requirement, the affected code, and the approach are all unambiguous, skip steps 1–2 and say briefly why. When in doubt, do not use the fast path.
 
 The plan MUST include:
 
@@ -142,6 +146,16 @@ The plan MUST include:
 - Files to be changed/created
 - Tests to be added/changed
 - New dependencies (if any) and why
+
+Planning rules (details in `.agent/commands/start-task.md` → Planning quality):
+
+- Every claim about current behavior cites where you saw it (`path/file:line`). Never infer behavior from a name.
+- Anything not proven by code, memory, or the user's answers is marked **Assumption:** and is verified or asked.
+- Every step names the file, the function, and the change. "Update the service" is not a step.
+- Every decision and edge case is covered by a task; every task is small, test-first, and leaves the build green.
+- YAGNI: no features, configuration, or abstractions the task does not require.
+- The plan is complete enough that another agent could implement it without asking anything.
+- Before handing over the plan, re-check it against the ticket and the memory rules listed.
 
 Wait for approval before implementing, unless told to proceed directly.
 

@@ -183,6 +183,7 @@ Done through `wrap-up`. The test for every candidate: **would this have saved ti
 ## Self-review [S]
 
 - [ ] Acceptance criteria met
+- [ ] Claims about existing code cite `file:line`; assumptions were verified or answered
 - [ ] Every task started with a failing test
 - [ ] Every edge case covered by a named test
 - [ ] All rules listed in "Rules & gotchas that apply" respected
